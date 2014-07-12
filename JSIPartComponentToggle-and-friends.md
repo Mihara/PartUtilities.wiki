@@ -1,4 +1,3 @@
-
 JSIPartComponentToggle is a PartModule that can enable and disable parts of your model, together with colliders, on command from the user, or being triggered by another module *(hence, 'friends').* This is useful when making complex animated objects.
 
 ### JSIPartComponentToggle
@@ -8,4 +7,25 @@ JSIPartComponentToggle is a PartModule that can enable and disable parts of your
 * **moduleID** -- The ID name of the JSIPartComponentToggle that other modules that trigger it will refer to it by. Defaults to empty, optional.
 * **controlRendering** -- Boolean, defaults to true. If false, visibility of the model component will not change.
 * **controlColliders** -- Boolean, defaults to true. If false, the status of model colliders will not change.
-* **activeInEditor, activeInFlight** -- Booleans that default to true and control whether the menu options will show in the part menu. 
+* **activeInEditor, activeInFlight, activeWhenUnfocused** -- Booleans that default to true and control whether the menu options will show in the part menu -- activeWhenUnfocused determines if it shows on vessels other than current while in the flight scene. If the module is meant to be triggered by another module, it is recommended to set them to false.
+* **externalToEVAOnly** -- Boolean, defaults to false. If true, only a kerbal will be able to trigger it on vessels other than current.
+* **unfocusedActivationRange** -- Float, defaults to 10, and is measured in meters from part zero.
+* **enableMenuString, disableMenuString, toggleMenuString** -- Configurable strings for the activation menu. Default to "Enable component", "Disable component" and "Toggle component" respectively.
+
+By itself, this is cool, but not all that interesting, but this module has friends:
+
+### JSIAnimationTracker
+
+This module will track the state of a specific animation and toggle an unlimited number of JSIPartComponentToggle modules between states simultaneously. Caveats:
+
+* JSIAnimationTracker module *MUST* be positioned after JSIPartComponentToggle modules it controls in the part.cfg.
+
+* **animationName** -- The name of the animation on the part that will be tracked. What kind of animation module animates it is of no consequence, it should work with all of them.
+* **minTrigger, maxTrigger** -- The animation is tracked by sampling it's normalizedTime. If it falls between those two values, the animation tracker is in the 'on' state and part component togglers will go into the 'on' state as well, but otherwise, they will be forced to their 'off' state.
+
+Feeding it a list of components to toggle is a bit cumbersome. I really wanted to use nice looking config blocks like ACTUATOR {} but Squad's buggy part config loader prevents me from doing so. Maybe in 0.24.
+
+* **componentToggles** is a '|'-separated list of component module ID's to toggle. In that list, prefixing the module ID with '!' means that the state of this component is to be inverted with respect to the state of the animation tracker. For example `wheels|!skids` means that part component toggler with moduleID 'wheels' will be flipped to enabled state, while the one with moduleID 'skids' will be flipped to disabled state when animation tracker detects that the animation time is between minTrigger and maxTrigger.
+* **moduleToggles** is a '|'-separated list of PartModule names that animation tracker will attempt to enable and disable. The format is similar: `[!]<Module name>,<ModuleIndex>|[!]<Module name>,<ModuleIndex>...`, i.e. module names prefixed with a '!' are inverted. Module index is the number of the module to control in the part file -- i.e. if you want to control ModuleEngines, and the part has two of them, and you want to particularly enable and disable the second one you write `ModuleEngines,1` -- because module numbering starts with zero.
+
+Enabling and disabling PartModules is a chancy business, it works for some modules and does not work for others, so I make no guarantees.
