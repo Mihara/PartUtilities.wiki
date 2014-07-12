@@ -16,11 +16,9 @@ By itself, this is cool, but not all that interesting, but this module has frien
 
 ### JSIAnimationTracker
 
-This module will track the state of a specific animation and toggle an unlimited number of JSIPartComponentToggle modules between states simultaneously. Caveats:
+This module will track the state of a specific animation and toggle an unlimited number of JSIPartComponentToggle modules between states simultaneously. There is one caveat: JSIAnimationTracker module *MUST* be positioned after JSIPartComponentToggle modules it controls in the part.cfg -- otherwise, their state might not be correct when the part finishes loading.
 
-* JSIAnimationTracker module *MUST* be positioned after JSIPartComponentToggle modules it controls in the part.cfg.
-
-* **animationName** -- The name of the animation on the part that will be tracked. What kind of animation module animates it is of no consequence, it should work with all of them.
+* **animationName** -- The name of the animation on the part that will be tracked. What kind of animation module animates it is of no consequence, it should work with all of them, provided they don't spin the animation around while you're not looking.
 * **minTrigger, maxTrigger** -- The animation is tracked by sampling it's normalizedTime. If it falls between those two values, the animation tracker is in the 'on' state and part component togglers will go into the 'on' state as well, but otherwise, they will be forced to their 'off' state.
 
 Feeding it a list of components to toggle is a bit cumbersome. I really wanted to use nice looking config blocks like ACTUATOR {} but Squad's buggy part config loader prevents me from doing so. Maybe in 0.24.
