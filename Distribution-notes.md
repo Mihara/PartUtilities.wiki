@@ -11,5 +11,8 @@ While GPLv3 license leaves your hands free to do more or less whatever, includin
 
 You also need to include, in whichever readme file you distribute, the link to this GitHub repository, because that's what the GPL license requires of you if you wish to use this plugin without modifying the source code: **https://github.com/Mihara/PartUtilities/**
 
+### Telling your users to install JSIPartUtilities separately
+
+Sending them to GitHub releases page at https://github.com/Mihara/PartUtilities/releases is the recommended method.
 
 
