@@ -12,11 +12,13 @@ JSIPartComponentToggle is a PartModule that can enable and disable parts of your
 * **unfocusedActivationRange** -- Float, defaults to 10, and is measured in meters from part zero.
 * **enableMenuString, disableMenuString, toggleMenuString** -- Configurable strings for the activation menu. Default to "Enable component", "Disable component" and "Toggle component" respectively.
 
-By itself, this is cool, but not all that interesting, but this module has friends:
+By itself, this is cool, but not all that interesting, but this module has friends detailed below.
+
+There is one caveat: Any module that triggers a JSIPartComponentToggle module *MUST* be positioned after the modules it controls in the part.cfg -- otherwise, their state might not be correct when the part finishes loading.
 
 ### JSIAnimationTracker
 
-This module will track the state of a specific animation and toggle an unlimited number of JSIPartComponentToggle modules between states simultaneously. There is one caveat: JSIAnimationTracker module *MUST* be positioned after JSIPartComponentToggle modules it controls in the part.cfg -- otherwise, their state might not be correct when the part finishes loading.
+This module will track the state of a specific animation and toggle an unlimited number of JSIPartComponentToggle modules between states simultaneously. 
 
 * **animationName** -- The name of the animation on the part that will be tracked. What kind of animation module animates it is of no consequence, it should work with all of them, provided they don't spin the animation around while you're not looking.
 * **minTrigger, maxTrigger** -- The animation is tracked by sampling it's normalizedTime. If it falls between those two values, the animation tracker is in the 'on' state and part component togglers will go into the 'on' state as well, but otherwise, they will be forced to their 'off' state.
@@ -27,3 +29,12 @@ Feeding it a list of components to toggle is a bit cumbersome. I really wanted t
 * **moduleToggles** is a '|'-separated list of PartModule names that animation tracker will attempt to enable and disable. The format is similar: `[!]<Module name>,<ModuleIndex>|[!]<Module name>,<ModuleIndex>...`, i.e. module names prefixed with a '!' are inverted. Module index is the number of the module to control in the part file -- i.e. if you want to control ModuleEngines, and the part has two of them, and you want to particularly enable and disable the second one you write `ModuleEngines,1` -- because module numbering starts with zero.
 
 Enabling and disabling PartModules is a chancy business, it works for some modules and does not work for others, so I make no guarantees.
+
+### JSIPartComponentGroup
+
+This module works like a hybrid between JSIAnimationTracker and JSIPartComponentToggle in that it can toggle multiple JSIPartComponentToggle modules and try to enable-disable PartModules, but on a single user input rather than by watching an animation state.
+
+* **areComponentsEnabled** -- Boolean, defaults to false, and describes the state of the component group.
+* **componentToggles, moduleToggles** -- Components and PartModules that are part of the group. Same syntax as in JSIAnimationTracker.
+* **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly, enableMenuString, disableMenuString, toggleMenuString** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
+
