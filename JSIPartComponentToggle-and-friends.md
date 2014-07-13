@@ -8,6 +8,7 @@ JSIPartComponentToggle is a PartModule that can enable and disable parts of your
 * **controlRendering** -- Boolean, defaults to true. If false, visibility of the model component will not change.
 * **controlColliders** -- Boolean, defaults to true. If false, the status of model colliders will not change.
 * **activeInEditor, activeInFlight, activeWhenUnfocused** -- Booleans that default to true and control whether the menu options will show in the part menu -- activeWhenUnfocused determines if it shows on vessels other than current while in the flight scene. If the module is meant to be triggered by another module, it is recommended to set them to false.
+* **showToggleOption, showEnableDisableOption** -- Boolean, controls which of the two options will be shown in the menu. By default, both are true.
 * **externalToEVAOnly** -- Boolean, defaults to false. If true, only a kerbal will be able to trigger it on vessels other than current.
 * **unfocusedActivationRange** -- Float, defaults to 10, and is measured in meters from part zero.
 * **enableMenuString, disableMenuString, toggleMenuString** -- Configurable strings for the activation menu. Default to "Enable component", "Disable component" and "Toggle component" respectively.
@@ -36,5 +37,5 @@ This module works like a hybrid between JSIAnimationTracker and JSIPartComponent
 
 * **areComponentsEnabled** -- Boolean, defaults to false, and describes the state of the component group.
 * **componentToggles, moduleToggles** -- Components and PartModules that are part of the group. Same syntax as in JSIAnimationTracker.
-* **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly, enableMenuString, disableMenuString, toggleMenuString** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
+* **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly, enableMenuString, disableMenuString, toggleMenuString, showToggleOption, showEnableDisableOption** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
 
