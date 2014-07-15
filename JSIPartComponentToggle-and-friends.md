@@ -23,6 +23,7 @@ There is one caveat: Any module that triggers a JSIPartComponentToggle module *M
 This module will track the state of a specific animation and toggle an unlimited number of JSIPartComponentToggle modules between states simultaneously. 
 
 * **animationName** -- The name of the animation on the part that will be tracked. What kind of animation module animates it is of no consequence, it should work with all of them, provided they don't spin the animation around while you're not looking.
+* **partLocal** -- Boolean, defaults to true. JSIPartComponentToggles are communicated to by means of KSPEvent, which are global for the entire ship. If this flag is set to true, commands to switch will be communicated only to modules in the same part, but otherwise the entire ship will be affected.
 * **minTrigger, maxTrigger** -- The animation is tracked by sampling it's normalizedTime. If it falls between those two values, the animation tracker is in the 'on' state and part component togglers will go into the 'on' state as well, but otherwise, they will be forced to their 'off' state.
 
 Feeding it a list of components to toggle is a bit cumbersome. I really wanted to use nice looking config blocks like ACTUATOR {} but Squad's buggy part config loader prevents me from doing so. Maybe in 0.24.
@@ -38,5 +39,5 @@ This module works like a hybrid between JSIAnimationTracker and JSIPartComponent
 
 * **areComponentsEnabled** -- Boolean, defaults to false, and describes the initial state of the component group.
 * **persistAfterEditor** -- Just like with JSIPartComponentToggle, if true, the state of the components changed in editor will persist after launch, and defaults to true.
-* **componentToggles, moduleToggles** -- Components and PartModules that are part of the group. Same syntax as in JSIAnimationTracker.
+* **componentToggles, moduleToggles, partLocal** -- Components and PartModules that are part of the group, and the flag of part-local activation. Same syntax as in JSIAnimationTracker.
 * **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly, enableMenuString, disableMenuString, toggleMenuString, showToggleOption, showEnableDisableOption** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
