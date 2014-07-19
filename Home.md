@@ -5,3 +5,4 @@ This is a collection of PartModules that I made for solving various problems pos
 * [[Distribution notes]]
 * [[JSIPartComponentToggle and friends]]
 * [[JSISelectableFlagDecal]]
+* [[JSIReflaginator]]
