@@ -1,0 +1,10 @@
+When looking at photos of real spacecraft -- or at least, the publicity renderings -- you can notice that they are decorated with a lot of various logos. The agency logo, the mission patch, logos of various companies involved...
+
+In KSP you have flags. But there is only one flag per mission, normally, and while theoretically there can be one flag per part, you can't even select those individually for parts.
+
+This module gets rid of this problem, by allowing you to have as many spots on the part decorated with different flags as you like. The textures are completely separate from the mission flag and changing them does not affect it in any way. Otherwise, the use is identical to using the stock FlagDecal, i.e. you need a separate model transform, it needs to have an alpha shader, etc. Configuration parameters are like this:
+
+* **flagTransform** -- The name of the transform the flag will be applied to. Empty by default, and if not filled, the module will complain and die.
+* **menuString** -- The string it will show in the part rightclick menu to give the user an option to select a flag. Defaults to "Select flag". Configurable so that you could have different strings for different copies of the module on the same part.
+* **textureLayer** -- Texture layer to apply the flag to. Defaults to "_MainTex".
+
