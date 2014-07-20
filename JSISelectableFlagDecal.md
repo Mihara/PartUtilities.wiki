@@ -1,6 +1,6 @@
 When looking at photos of real spacecraft -- or at least, the publicity renderings -- you can notice that they are decorated with a lot of various logos. The agency logo, the mission patch, logos of various companies involved...
 
-In KSP you have flags. But there is only one flag per mission, normally, and while theoretically there can be one flag per part, you can't even select those individually for parts.
+In KSP you have flags, which are supposed to fill this role, many of them are even company logos, and there are nice mission patch generators. But there is only one flag per mission, normally, and while theoretically there can be one flag per part, you can't even select those individually for parts.
 
 This module gets rid of this problem, by allowing you to have as many spots on the part decorated with different flags as you like -- each individually selectable by the user when in the editor. The flags are completely separate from the mission flag and selecting a new mission flag does not affect those flags in any way, nor does changing them affect the mission flag. Otherwise, the use is identical to using the stock FlagDecal, i.e. you need a separate model transform, it needs to have an alpha shader, etc. Configuration parameters are like this:
 
