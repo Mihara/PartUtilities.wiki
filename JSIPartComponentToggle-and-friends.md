@@ -20,7 +20,7 @@ There is one caveat: Any module that triggers a JSIPartComponentToggle module *M
 
 ### JSIAnimationTracker
 
-This module will track the state of a specific animation and toggle an unlimited number of JSIPartComponentToggle modules between states simultaneously. 
+This module will track the state of a specific animation and toggle an unlimited number of JSIPartComponentToggle modules between states simultaneously. It can also (attempt to) enable and disable other PartModules in the part, as well as manipulate textures and shaders.
 
 * **animationName** -- The name of the animation on the part that will be tracked. What kind of animation module animates it is of no consequence, it should work with all of them, provided they don't spin the animation around while you're not looking.
 * **partLocal** -- Boolean, defaults to true. JSIPartComponentToggles are communicated to by means of KSPEvent, which are global for the entire ship. If this flag is set to true, commands to switch will be communicated only to modules in the same part, but otherwise the entire ship will be affected.
@@ -30,6 +30,8 @@ Feeding it a list of components to toggle is a bit cumbersome. I really wanted t
 
 * **componentToggles** is a '|'-separated list of component module ID's to toggle. In that list, prefixing the module ID with '!' means that the state of this component is to be inverted with respect to the state of the animation tracker. For example `wheels|!skids` means that part component toggler with moduleID 'wheels' will be flipped to enabled state, while the one with moduleID 'skids' will be flipped to disabled state when animation tracker detects that the animation time is between minTrigger and maxTrigger.
 * **moduleToggles** is a '|'-separated list of PartModule names that animation tracker will attempt to enable and disable. The format is similar: `[!]<Module name>,<ModuleIndex>|[!]<Module name>,<ModuleIndex>...`, i.e. module names prefixed with a '!' are inverted. Module index is the number of the module to control in the part file -- i.e. if you want to control ModuleEngines, and the part has two of them, and you want to particularly enable and disable the second one you write `ModuleEngines,1` -- because module numbering starts with zero.
+* **textureToggles** is a '|'-separated list of texture control blocks: `[!]<model transform>,<texture URL>,<texture URL>`. The model transform is the transform the texture on which will be altered. The first texture URL is the texture that will be applied in the 'false' state, the second texture URL will be applied in the 'true' state. '!' will, as expected, invert states.
+* **shaderToggles** is a '|'-separated list of shader control blocks: `[!]<model transform>,<shader name>,<shader name>`. The model transform is the transform the shader on which will be altered. The first shader will be applied in the 'false' state, the second shader will be applied in the 'true' state. '!' will, as expected, invert states.
 
 Enabling and disabling PartModules is a chancy business, it works for some modules and does not work for others, so I make no guarantees.
 
@@ -39,5 +41,5 @@ This module works like a hybrid between JSIAnimationTracker and JSIPartComponent
 
 * **areComponentsEnabled** -- Boolean, defaults to false, and describes the initial state of the component group.
 * **persistAfterEditor** -- Just like with JSIPartComponentToggle, if true, the state of the components changed in editor will persist after launch, and defaults to true.
-* **componentToggles, moduleToggles, partLocal** -- Components and PartModules that are part of the group, and the flag of part-local activation. Same syntax as in JSIAnimationTracker.
+* **componentToggles, moduleToggles, textureToggles, shaderToggles, partLocal** -- Components and PartModules that are part of the group, and the flag of part-local activation. Same syntax as in JSIAnimationTracker.
 * **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly, enableMenuString, disableMenuString, toggleMenuString, showToggleOption, showEnableDisableOption** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
