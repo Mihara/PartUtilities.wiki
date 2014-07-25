@@ -1,4 +1,4 @@
-JSIPartComponentToggle is a PartModule that can enable and disable parts of your model, together with colliders, on command from the user, or being triggered by another module *(hence, 'friends').* This is useful when making complex animated objects, as well as for parts which have optional components, or hollow parts which need to have their insides accessible in the editor.
+JSIPartComponentToggle is a PartModule that can enable and disable parts of your model, together with colliders, on command from the user, or being triggered by another module *(hence, 'friends').* Those other modules can also modify certain part parameters and enable/disable other modules (sometimes). This is useful when making complex animated objects, as well as for parts which have optional elements the user is meant to be able to toggle, or hollow parts which need to have their insides accessible in the editor.
 
 ### JSIPartComponentToggle
 
