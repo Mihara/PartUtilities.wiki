@@ -5,6 +5,7 @@ JSIPartComponentToggle is a PartModule that can enable and disable parts of your
 * **componentName** -- Name of the gameObject that this module will affect in the part. Defaults to empty. Both this and all of it's child gameObjects will be affected. This is actually not a string but a *list* of component names to affect -- i.e. `componentName = transform1, transform2, transform3` will also work just fine and the children of all three gameObjects will be affected at once.
 * **componentIsEnabled** -- Boolean, defaults to true. If false, the component will start in disabled state.
 * **persistAfterEditor** -- Boolean, defaults to true. If true, the state of the component changed while in editor will persist after launch.
+* **costOfBeingEnabled** -- Float, defaults to zero. If non-zero, being enabled will increase part cost for the purposes of carer mode by that amount of funds. 
 * **moduleID** -- The ID name of the JSIPartComponentToggle that other modules that trigger it will refer to it by. Defaults to empty, optional.
 * **controlRendering** -- Boolean, defaults to true. If false, visibility of the model component will not change.
 * **controlColliders** -- Boolean, defaults to true. If false, the status of model colliders will not change.
@@ -43,5 +44,6 @@ This module works like a hybrid between JSIAnimationTracker and JSIPartComponent
 
 * **areComponentsEnabled** -- Boolean, defaults to false, and describes the initial state of the component group.
 * **persistAfterEditor** -- Just like with JSIPartComponentToggle, if true, the state of the components changed in editor will persist after launch, and defaults to true.
+* **costOfBeingEnabled** -- Float, defaults to zero. If non-zero, being enabled will increase part cost for the purposes of carer mode by that amount of funds. Notice that this exists independently of any PartComponentToggles the module drives -- it's better to have the driven modules keep this parameter at zero and only change it in one place.
 * **componentToggles, moduleToggles, textureToggles, shaderToggles, partLocal** -- Components and PartModules that are part of the group, and the flag of part-local activation. Same syntax as in JSIAnimationTracker.
 * **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly, enableMenuString, disableMenuString, toggleMenuString, showToggleOption, showEnableDisableOption** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
