@@ -48,6 +48,7 @@ This module works like a hybrid between JSIAnimationTracker and JSIPartComponent
 * **costOfBeingEnabled** -- Float, defaults to zero. If non-zero, being enabled will increase part cost for the purposes of carer mode by that amount of funds. Notice that this exists independently of any PartComponentToggles the module drives -- it's better to have the driven modules keep this parameter at zero and only change it in one place.
 * **componentToggles, moduleToggles, textureToggles, shaderToggles, numericToggles, partLocal** -- Actuators that are part of the group, and the flag of part-local activation. Same syntax as in JSIAnimationTracker.
 * **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly, enableMenuString, disableMenuString, toggleMenuString, showToggleOption, showEnableDisableOption** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
+* **managedResources** -- This is an extra actuator only available to this module. It is a list of blocks like other actuators - `[!]<resource name>,<resource amount>`. When the group is in the true state, a resource tank with this resource will be added to the part. This only works while in the editor, and attempts to alter resource state outside the editor will be ignored.
 
 ### JSIPartUtilitiesRPMButtons
 
