@@ -48,3 +48,22 @@ This module works like a hybrid between JSIAnimationTracker and JSIPartComponent
 * **costOfBeingEnabled** -- Float, defaults to zero. If non-zero, being enabled will increase part cost for the purposes of carer mode by that amount of funds. Notice that this exists independently of any PartComponentToggles the module drives -- it's better to have the driven modules keep this parameter at zero and only change it in one place.
 * **componentToggles, moduleToggles, textureToggles, shaderToggles, numericToggles, partLocal** -- Actuators that are part of the group, and the flag of part-local activation. Same syntax as in JSIAnimationTracker.
 * **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly, enableMenuString, disableMenuString, toggleMenuString, showToggleOption, showEnableDisableOption** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
+
+### JSIPartUtilitiesRPMButtons
+
+This is an InternalModule, to be more precise, an Action Handler for RPM. It allows you to toggle a PartComponentToggle module on the same part as the pod with the press of an RPM button. Example usage:
+
+    MODULE
+    {
+        name = JSIActionGroupSwitch
+        actionName = plugin
+        ...other parameters for the button.
+        PLUGINACTION
+        {
+            name = JSIPartUtilitiesRPMButtons
+            actionMethod = ButtonTogglePartComponent
+            partComponentID = thatComponentModuleID
+        }
+    }
+
+There's only one required extra parameter to configure -- the module ID of the JSIPartComponentToggle that will be controlled. This module must be on the exterior of the pod itself.
