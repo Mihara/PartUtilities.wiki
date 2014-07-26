@@ -50,6 +50,8 @@ This module works like a hybrid between JSIAnimationTracker and JSIPartComponent
 * **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly, enableMenuString, disableMenuString, toggleMenuString, showToggleOption, showEnableDisableOption** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
 * **managedResources** -- This is an extra actuator only available to this module. It is a list of blocks like other actuators - `[!]<resource name>,<resource amount>`. When the group is in the true state, a full resource tank with this resource will be added to the part. It will be destroyed if the group transitions into the false state. Inverting the block should also work. This only works while in the editor, and attempts to alter resource state outside the editor will be ignored. Attempting to manipulate tanks already declared with RESOURCE {} will not work and alas, I can't make it work consistently in all cases.
 
+Keep in mind that resources actually "don't cost anything". The cost of the part listed in part configuration _(as well, as added to by costOfBeingEnabled parameter)_ includes the cost of all resources it contains and decreases as you drain resources out of it. Adding resources to a part with managedResources will not increase the cost of the part by itself.
+
 ### JSIPartUtilitiesRPMButtons
 
 This is an InternalModule, to be more precise, an Action Handler for RPM. It allows you to toggle a PartComponentToggle module on the same part as the pod with the press of an RPM button. Example usage:
