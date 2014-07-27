@@ -19,26 +19,35 @@ By itself, this is cool, but not all that interesting, but this module has frien
 
 There is one caveat: Any module that triggers a JSIPartComponentToggle module *MUST* be positioned after the modules it controls in the part.cfg -- otherwise, their state might not be correct when the part finishes loading.
 
+### Actuators
+
+This package provides multiple modules that use the same basic mechanic to turn things on/off and change values, which mechanic I decided to call 'actuators' I really wanted to use nice looking config blocks like ACTUATOR {} but Squad's buggy part config loader prevents me from doing so. I was hoping for a change in 0.24, which was rumored, but nothing of the sort materialized. Blame Squad. Anyway...
+
+All of these are string parameters to modules that can control something, which, right now, are JSIAnimationTracker and JSIPartComponentGroup. Not all are available for every module. If none are given, you will end up with a useless module sitting on a part doing nothing interesting. You can use them in any combination and all will work at once. You can toggle any number of things of the same type at once, if config loader doesn't cut off strings at some length. You really should be careful of various modules fighting over values.
+
+* **componentToggles** is a '|'-separated list of JSIPartComponentToggle module ID's to toggle. In that list, prefixing the module ID with '!' means that the state of this component is to be inverted with respect to the state of the animation tracker. For example `wheels|!skids` means that part component toggler with moduleID 'wheels' will be flipped to enabled state, while the one with moduleID 'skids' will be flipped to disabled state when animation tracker detects that the animation time is between minTrigger and maxTrigger.
+* **groupToggles** is exactly like component toggles, but will instead control the state of JSIPartComponentGroup modules. Notice that a group can toggle other groups as well as itself and beware accidentally defining infinite loops -- they will cause KSP to freeze.
+* **moduleToggles** is a '|'-separated list of PartModule names that animation tracker will attempt to enable and disable. The format is similar: `[!]<Module name>,<ModuleIndex>|[!]<Module name>,<ModuleIndex>...`, i.e. module names prefixed with a '!' are inverted. Module index is the number of the module to control in the part file -- i.e. if you want to control ModuleEngines, and the part has two of them, and you want to particularly enable and disable the second one you write `ModuleEngines,1` -- because module numbering starts with zero.
+* **textureToggles** is a '|'-separated list of texture control blocks: `[!]<model transform>,<texture URL>,<texture URL>[,<textureLayer]`. The model transform is the transform the texture on which will be altered. The first texture URL is the texture that will be applied in the 'false' state, the second texture URL will be applied in the 'true' state. '!' will, as expected, invert states. The texture layer defaults to "_MainTex" and is optional.
+* **shaderToggles** is a '|'-separated list of shader control blocks: `[!]<model transform>,<shader name>,<shader name>`. The model transform is the transform the shader on which will be altered. The first shader will be applied in the 'false' state, the second shader will be applied in the 'true' state. '!' will, as expected, invert states.
+* **numericToggles** is a '|'-separated list of numeric parameter control blocks: `[!]<parameter name>,<value modifier>`. Valid parameters it can modify are: "mass", "maxTemp", "crashTolerance", "maximum_drag", "minimum_drag", "breakingForce", "breakingTorque". The value modifier will be added to the value of the parameter the part is born with when the state is 'enabled', and it can be negative. Beware, there is only one value of such a parameter per part, and attempting to modify them in in more than one place will have unpredictable results -- but usually not the ones you want. No guarantees are made regarding the lives of kerbals who are in a pod when it's crew capacity abruptly changes.
+* **controlCrewCapacity** is either 'regular' or 'inverted'. If 'regular' the activating module being in a true state will switch JSICrewCapacityManager into a 'true' state. If it's 'inverted', the states will be inverted.
+* **managedResources** -- This is a list of resource control blocks. `[!]<resource name>,<resource amount>`. When the controlling module is in the true state, a full resource tank with this resource will be added to the part. It will be destroyed if the controller transitions into the false state. Inverting the block should also work. This only works while in the editor, and attempts to alter resource state outside the editor will be ignored. Attempting to manipulate tanks already declared with RESOURCE {} will not work and alas, I can't make it work consistently in all cases.
+
+Certain caveats:
+
+* Enabling and disabling PartModules is a chancy business, it works for some modules and does not work for others, so I make no guarantees.
+* Keep in mind that resources actually "don't cost anything". The cost of the part listed in part configuration _(as well, as added to by costOfBeingEnabled parameter)_ includes the cost of all resources it contains and decreases as you drain resources out of it. Adding resources to a part with managedResources will not increase the cost of the part by itself, you need to account for their costs manually in costOfBeingEnabled.
+
 ### JSIAnimationTracker
 
 This module will track the state of a specific animation and toggle an unlimited number of JSIPartComponentToggle modules between states simultaneously. It can also (attempt to) enable and disable other PartModules in the part, as well as manipulate textures and shaders.
 
 * **animationName** -- The name of the animation on the part that will be tracked. What kind of animation module animates it is of no consequence, it should work with all of them, provided they don't spin the animation around while you're not looking.
-* **partLocal** -- Boolean, defaults to true. JSIPartComponentToggles are communicated to by means of KSPEvent, which are global for the entire ship. If this flag is set to true, commands to switch will be communicated only to modules in the same part, but otherwise the entire ship will be affected.
+* **partLocal** -- Boolean, defaults to true. JSIPartComponentToggles are communicated to by means of KSPEvent, which are messages sent between modules that are global for the entire ship. If this flag is set to true, commands to switch will be communicated only to modules in the same part, but otherwise the entire ship will be affected.
 * **minTrigger, maxTrigger** -- The animation is tracked by sampling it's normalizedTime. If it falls between those two values, the animation tracker is in the 'on' state and part component togglers will go into the 'on' state as well, but otherwise, they will be forced to their 'off' state.
 
-Feeding it a list of components to toggle is a bit cumbersome. I really wanted to use nice looking config blocks like ACTUATOR {} but Squad's buggy part config loader prevents me from doing so. I was hoping for a change in 0.24, which was rumored, but nothing of the sort materialized. Blame Squad. Anyway...
-
-Every one of these *Toggles parameters is optional. If none are present, you will end up with a useless module sitting on a part doing nothing interesting. You can use them in any combination and all will work at once. You can toggle any number of things of the same type at once, if config loader doesn't cut off strings at some length.
-
-* **componentToggles** is a '|'-separated list of component module ID's to toggle. In that list, prefixing the module ID with '!' means that the state of this component is to be inverted with respect to the state of the animation tracker. For example `wheels|!skids` means that part component toggler with moduleID 'wheels' will be flipped to enabled state, while the one with moduleID 'skids' will be flipped to disabled state when animation tracker detects that the animation time is between minTrigger and maxTrigger.
-* **groupToggles** is exactly like component toggles, but will instead control the state of JSIPartComponentGroup modules -- more on these below.
-* **moduleToggles** is a '|'-separated list of PartModule names that animation tracker will attempt to enable and disable. The format is similar: `[!]<Module name>,<ModuleIndex>|[!]<Module name>,<ModuleIndex>...`, i.e. module names prefixed with a '!' are inverted. Module index is the number of the module to control in the part file -- i.e. if you want to control ModuleEngines, and the part has two of them, and you want to particularly enable and disable the second one you write `ModuleEngines,1` -- because module numbering starts with zero.
-* **textureToggles** is a '|'-separated list of texture control blocks: `[!]<model transform>,<texture URL>,<texture URL>[,<textureLayer]`. The model transform is the transform the texture on which will be altered. The first texture URL is the texture that will be applied in the 'false' state, the second texture URL will be applied in the 'true' state. '!' will, as expected, invert states. The texture layer defaults to "_MainTex" and is optional.
-* **shaderToggles** is a '|'-separated list of shader control blocks: `[!]<model transform>,<shader name>,<shader name>`. The model transform is the transform the shader on which will be altered. The first shader will be applied in the 'false' state, the second shader will be applied in the 'true' state. '!' will, as expected, invert states.
-* **numericToggles** is a '|'-separated list of numeric parameter control blocks: `[!]<parameter name>,<value modifier>`. Valid parameters it can modify are: "mass", "maxTemp", "crashTolerance", "maximum_drag", "minimum_drag", "breakingForce", "breakingTorque". The value modifier will be added to the value of the parameter the part is born with when the state is 'enabled', and it can be negative. Beware, there is only one value of such a parameter per part, and attempting to modify them in in more than one place will have unpredictable results -- but usually not the ones you want. No guarantees are made regarding the lives of kerbals who are in a pod when it's crew capacity abruptly changes.
-
-Enabling and disabling PartModules is a chancy business, it works for some modules and does not work for others, so I make no guarantees.
+Actuators available for this module are: All except **managedResources**
 
 ### JSIPartComponentGroup
 
@@ -48,11 +57,40 @@ This module works like a hybrid between JSIAnimationTracker and JSIPartComponent
 * **areComponentsEnabled** -- Boolean, defaults to false, and describes the initial state of the component group.
 * **persistAfterEditor** -- Just like with JSIPartComponentToggle, if true, the state of the components changed in editor will persist after launch, and defaults to true.
 * **costOfBeingEnabled** -- Float, defaults to zero. If non-zero, being enabled will increase part cost for the purposes of carer mode by that amount of funds. Notice that this exists independently of any PartComponentToggles the module drives -- it's better to have the driven modules keep this parameter at zero and only change it in one place.
-* **componentToggles, groupToggles, moduleToggles, textureToggles, shaderToggles, numericToggles, partLocal** -- Actuators that are part of the group, and the flag of part-local activation. Same syntax as in JSIAnimationTracker. Notice that a group can toggle groups -- beware the infinite loops!
+* **partLocal** -- The flag of part-local activation.
 * **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly, enableMenuString, disableMenuString, toggleMenuString, showToggleOption, showEnableDisableOption** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
-* **managedResources** -- This is an extra actuator only available to this module. It is a list of blocks like other actuators - `[!]<resource name>,<resource amount>`. When the group is in the true state, a full resource tank with this resource will be added to the part. It will be destroyed if the group transitions into the false state. Inverting the block should also work. This only works while in the editor, and attempts to alter resource state outside the editor will be ignored. Attempting to manipulate tanks already declared with RESOURCE {} will not work and alas, I can't make it work consistently in all cases.
 
-Keep in mind that resources actually "don't cost anything". The cost of the part listed in part configuration _(as well, as added to by costOfBeingEnabled parameter)_ includes the cost of all resources it contains and decreases as you drain resources out of it. Adding resources to a part with managedResources will not increase the cost of the part by itself, you need to account for their costs manually in costOfBeingEnabled.
+All actuators are avalable for this module.
+
+### JSICrewCapacityManager
+
+Changing crew capacity of a part in KSP after version 0.24 is very, very much a hack. Thanks to timely advice from ozraven, I have something that sort of works. This is a separate module that needs to be triggered by a module which has access to **controlCrewCapacity** actuator and does nothing interesting by itself. It needs to be positioned before the module that will trigger it in the part.cfg to work properly.
+
+* **capacityWhenFalse** -- The crew capacity of the part when this module is in the false state. Required parameter.
+* **capacityWhenTrue** --  The crew capacity of the part when this module is in the false state. Required parameter.
+* **initialState** -- Boolean, defaults to false.
+
+This module alters actual crew capacity by way of changing the state of internal seats, making them think they're taken when in fact there aren't any kerbals in them. This prevents all attempts to board the module, but notice that you cannot create extra capacity without actually introducing seats. If a kerbal is sitting in the seat, it will leave the seat alone. Unfortunately, I currently have no idea what to do about filling those seats while in the editor, because the routines doing that only consult the initial part config before deciding whether they will attempt to prefill a seat or not, and that's not something that can be individually changed per part. As such, it is only practical to use this module to change the crew capacity of parts which do not have ModuleCommand with required crew. 
+
+Example usage to control an inflatable crew unit looks like this:
+
+    MODULE
+    {
+        name = JSICrewCapacityManager
+        capacityWhenFalse = 0
+        capacityWhenTrue = 4
+        initialState = false
+    }
+    MODULE
+    {
+        name = JSIAnimationTracker
+        animationName = Inflate
+        minTrigger = 0.95
+        maxTrigger = 1.01
+        controlCrewCapacity = regular
+    }
+
+You can also throw in a JSIPartComponentToggle to enable and disable the hatch collider on the model.
 
 ### JSIGroupSelector
 
