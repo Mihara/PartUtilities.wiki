@@ -59,7 +59,7 @@ So you want to do something complicated, like a part switching between multiple 
 
 * **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
 * **persistAfterEditor, partLocal** -- Same function as previously described.
-* **nextMenuButton,previousMenuButton,stateGuiName** -- Strings, default to "Next","Previous" and "State" respectively. Next and previous is what will be written on the respective buttons the user will use to switch part between states. State is what's written before the name of the currently selected state.
+* **nextMenuButton,previousMenuButton,stateGuiName** -- Strings, default to "Next","Previous" and "State" respectively. Next and previous is what will be written on the respective buttons the user will use to switch part between states. State is what's written before the name of the currently selected state. You can hide either the Next or the Previous button by giving them empty names.
 * **groupStateList** -- A comma-separated list of groupIDs. Notice that if a group with such a group ID doesn't exist, this module doesn't know -- this lets you have a state named "None" that no group corresponds to. Also notice that multiple groups can listen to the same groupID, though I don't know why would you need that.
 * **initialState** -- A string, the name of the state the part will be spawned with initially. If missing, the part can and will spawn with no state string at all.
 
