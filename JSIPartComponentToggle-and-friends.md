@@ -43,6 +43,7 @@ Enabling and disabling PartModules is a chancy business, it works for some modul
 
 This module works like a hybrid between JSIAnimationTracker and JSIPartComponentToggle in that it can toggle multiple JSIPartComponentToggle modules and try to enable-disable PartModules, but on a single user input rather than by watching an animation state.
 
+* **groupID** -- A string, optional. This is used when interfacing with JSIGroupSelector.
 * **areComponentsEnabled** -- Boolean, defaults to false, and describes the initial state of the component group.
 * **persistAfterEditor** -- Just like with JSIPartComponentToggle, if true, the state of the components changed in editor will persist after launch, and defaults to true.
 * **costOfBeingEnabled** -- Float, defaults to zero. If non-zero, being enabled will increase part cost for the purposes of carer mode by that amount of funds. Notice that this exists independently of any PartComponentToggles the module drives -- it's better to have the driven modules keep this parameter at zero and only change it in one place.
@@ -51,6 +52,16 @@ This module works like a hybrid between JSIAnimationTracker and JSIPartComponent
 * **managedResources** -- This is an extra actuator only available to this module. It is a list of blocks like other actuators - `[!]<resource name>,<resource amount>`. When the group is in the true state, a full resource tank with this resource will be added to the part. It will be destroyed if the group transitions into the false state. Inverting the block should also work. This only works while in the editor, and attempts to alter resource state outside the editor will be ignored. Attempting to manipulate tanks already declared with RESOURCE {} will not work and alas, I can't make it work consistently in all cases.
 
 Keep in mind that resources actually "don't cost anything". The cost of the part listed in part configuration _(as well, as added to by costOfBeingEnabled parameter)_ includes the cost of all resources it contains and decreases as you drain resources out of it. Adding resources to a part with managedResources will not increase the cost of the part by itself, you need to account for their costs manually in costOfBeingEnabled.
+
+### JSIGroupSelector
+
+So you want to do something complicated, like a part switching between multiple incompatible configurations. Each is expressible as a JSIPartComponentGroup, but they can't be expressed as on/off states of a single group. That module helps with that: It will send messages to JSIPartComponentGroup modules, telling them all to switch off and then switching on only one. Just like JSIPartComponentGroup, it needs to be positioned AFTER the groups it controls in part.cfg, otherwise their state on part spawn may not be correct.
+
+* **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
+* **persistAfterEditor, partLocal** -- Same function as previously described.
+* **nextMenuButton,previousMenuButton,stateGuiName** -- Strings, default to "Next","Previous" and "State" respectively. Next and previous is what will be written on the respective buttons the user will use to switch part between states. State is what's written before the name of the currently selected state.
+* **groupStateList** -- A comma-separated list of groupIDs. Notice that if a group with such a group ID doesn't exist, this module doesn't know -- this lets you have a state named "None" that no group corresponds to. Also notice that multiple groups can listen to the same groupID, though I don't know why would you need that.
+* **initialState** -- A string, the name of the state the part will be spawned with initially. If missing, the part can and will spawn with no state string at all.
 
 ### JSIPartUtilitiesRPMButtons
 
