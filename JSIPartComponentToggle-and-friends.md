@@ -44,7 +44,7 @@ Enabling and disabling PartModules is a chancy business, it works for some modul
 
 This module works like a hybrid between JSIAnimationTracker and JSIPartComponentToggle in that it can toggle multiple JSIPartComponentToggle modules and try to enable-disable PartModules, but on a single user input rather than by watching an animation state.
 
-* **groupID** -- A string, optional. This is used when interfacing with JSIGroupSelector.
+* **groupID** -- A string, optional. This is used when interfacing with JSIGroupSelector or being controlled by a groupToggle.
 * **areComponentsEnabled** -- Boolean, defaults to false, and describes the initial state of the component group.
 * **persistAfterEditor** -- Just like with JSIPartComponentToggle, if true, the state of the components changed in editor will persist after launch, and defaults to true.
 * **costOfBeingEnabled** -- Float, defaults to zero. If non-zero, being enabled will increase part cost for the purposes of carer mode by that amount of funds. Notice that this exists independently of any PartComponentToggles the module drives -- it's better to have the driven modules keep this parameter at zero and only change it in one place.
