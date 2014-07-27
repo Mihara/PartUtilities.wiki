@@ -7,5 +7,6 @@ This is a collection of PartModules that I made mostly for solving various probl
 * [[JSISelectableFlagDecal]]
 * [[JSIReflaginator]]
 * [[JSIForbidIVAHere]]
+* [[JSIListAllAnimations]]
 
 This plugin has yet to see a proper official release, but the current developer build is always available at https://dl.dropboxusercontent.com/u/532373/JSIPartUtilities-dev.zip
