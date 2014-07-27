@@ -102,6 +102,15 @@ So you want to do something complicated, like a part switching between multiple 
 * **groupStateList** -- A comma-separated list of groupIDs. Notice that if a group with such a group ID doesn't exist, this module doesn't know -- this lets you have a state named "None" that no group corresponds to. Also notice that multiple groups can listen to the same groupID, though I don't know why would you need that.
 * **initialState** -- A string, the name of the state the part will be spawned with initially. If missing, the part can and will spawn with no state string at all.
 
+### JSIFlightStateTracker
+
+This is an actuator-controlling module that will track the vessels flight state (situation) and be 'true' in some situations while 'false' in all others, allowing you to make, for example, a crew container which cannot contain crew unless it's landed.
+
+* **partLocal** -- Same as above, controls the propagation of controlling messages.
+* **trueFlightStates** -- A comma-separated list of flight states in which the state tracker's state is 'true'. Valid flight states are: LANDED, SPLASHED, PRELAUNCH, FLYING, SUB_ORBITAL, ORBITING, ESCAPING, DOCKED.
+
+Actuators available for this module are: All except **managedResources**
+
 ### JSIPartUtilitiesRPMButtons
 
 This is an InternalModule, to be more precise, an Action Handler for RPM. It allows you to toggle a PartComponentToggle module on the same part as the pod with the press of an RPM button. Example usage:
