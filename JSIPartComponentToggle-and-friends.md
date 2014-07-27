@@ -6,7 +6,7 @@ JSIPartComponentToggle is a PartModule that can enable and disable parts of your
 * **componentIsEnabled** -- Boolean, defaults to true. If false, the component will start in disabled state.
 * **persistAfterEditor** -- Boolean, defaults to true. If true, the state of the component changed while in editor will persist after launch.
 * **costOfBeingEnabled** -- Float, defaults to zero. If non-zero, being enabled will increase part cost for the purposes of carer mode by that amount of funds. 
-* **moduleID** -- The ID name of the JSIPartComponentToggle that other modules that trigger it will refer to it by. Defaults to empty, optional.
+* **moduleID** -- The ID name of the JSIPartComponentToggle that other modules that trigger it will refer to it by. Defaults to empty, optional, may not contain spaces.
 * **controlRendering** -- Boolean, defaults to true. If false, visibility of the model component will not change.
 * **controlColliders** -- Boolean, defaults to true. If false, the status of model colliders will not change.
 * **activeInEditor, activeInFlight, activeWhenUnfocused** -- Booleans that default to true and control whether the menu options will show in the part menu -- activeWhenUnfocused determines if it shows on vessels other than current while in the flight scene. If the module is meant to be triggered by another module, it is recommended to set them to false.
@@ -39,36 +39,36 @@ Certain caveats:
 
 ### JSIAnimationTracker
 
-This module will track the state of a specific animation and toggle an unlimited number of JSIPartComponentToggle modules between states simultaneously. It can also (attempt to) enable and disable other PartModules in the part, as well as manipulate textures and shaders.
+This module will track the state of a specific animation and simultaneously control any number of actuators based on the state of this animation. Obvious uses are disabling modules when something is not deployed, swapping between model components to replace an animated illusionary part that animates as it opens up with a non-animated one which has actual colliders, etc.
 
 * **animationName** -- The name of the animation on the part that will be tracked. What kind of animation module animates it is of no consequence, it should work with all of them, provided they don't spin the animation around while you're not looking.
-* **partLocal** -- Boolean, defaults to true. JSIPartComponentToggles are communicated to by means of KSPEvent, which are messages sent between modules that are global for the entire ship. If this flag is set to true, commands to switch will be communicated only to modules in the same part, but otherwise the entire ship will be affected.
-* **minTrigger, maxTrigger** -- The animation is tracked by sampling it's normalizedTime. If it falls between those two values, the animation tracker is in the 'true' state and it's actuators will go into the 'true' state as well, but otherwise, they will be forced to their 'false' state.
+* **partLocal** -- Boolean, defaults to true. JSIPartComponentToggles and JSIPartComponentGroups are communicated to by means of KSPEvent, which are messages sent between modules that are global for the entire ship. If this flag is set to true, commands to switch will be communicated only to modules in the same part, but otherwise the entire ship will be affected.
+* **minTrigger, maxTrigger** -- The animation is tracked by sampling it's normalizedTime, which goes between 0 (start) and 1 (end). Because floating point number comparison is not terribly deterministic, if you're tracking the animation to be at it's end, you might want to use a 0.95-1.01 range, or something similar. If the normalizedTime falls between those two values, the animation tracker is in the 'true' state and it's actuators will go into the 'true' state as well, but otherwise, they will be forced to their 'false' state.
 
 Actuators available for this module are: All except **managedResources**
 
 ### JSIPartComponentGroup
 
-This module works like a hybrid between JSIAnimationTracker and JSIPartComponentToggle in that it can toggle multiple JSIPartComponentToggle modules and try to enable-disable PartModules, but on a single user input rather than by watching an animation state.
+This module works like JSIAnimationTracker, but instead of watching an animation state, it offers a right click menu to the user.
 
-* **groupID** -- A string, optional. This is used when interfacing with JSIGroupSelector or being controlled by a groupToggle.
+* **groupID** -- A string, optional. May contain spaces. This is used when interfacing with JSIGroupSelector or being controlled by a groupToggle.
 * **areComponentsEnabled** -- Boolean, defaults to false, and describes the initial state of the component group.
 * **persistAfterEditor** -- Just like with JSIPartComponentToggle, if true, the state of the components changed in editor will persist after launch, and defaults to true.
-* **costOfBeingEnabled** -- Float, defaults to zero. If non-zero, being enabled will increase part cost for the purposes of carer mode by that amount of funds. Notice that this exists independently of any PartComponentToggles the module drives -- it's better to have the driven modules keep this parameter at zero and only change it in one place.
+* **costOfBeingEnabled** -- Float, defaults to zero. If non-zero, being enabled will increase part cost for the purposes of carer mode by that amount of funds. Notice that this exists independently of any PartComponentToggles the module drives -- it's better to have the driven modules keep this parameter at zero, and only change it in one place, but it makes no particular difference.
 * **partLocal** -- The flag of part-local activation.
 * **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly, enableMenuString, disableMenuString, toggleMenuString, showToggleOption, showEnableDisableOption** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
 
-All actuators are avalable for this module.
+All actuators are available for this module.
 
 ### JSICrewCapacityManager
 
-Changing crew capacity of a part in KSP after version 0.24 is very, very much a hack. Thanks to timely advice from ozraven, I have something that sort of works. This is a separate module that needs to be triggered by a module which has access to **controlCrewCapacity** actuator and does nothing interesting by itself. It needs to be positioned before the module that will trigger it in the part.cfg to work properly.
+Changing crew capacity of a part in KSP after version 0.24 is very, very much a hack. Thanks to timely advice from ozraven, I have something that sort of works. This is a separate module that needs to be triggered by a module which has access to **controlCrewCapacity** actuator, it does nothing interesting by itself. It needs to be positioned before the module that will trigger it in the part.cfg to work properly.
 
 * **capacityWhenFalse** -- The crew capacity of the part when this module is in the false state. Required parameter.
 * **capacityWhenTrue** --  The crew capacity of the part when this module is in the true state. Required parameter.
 * **initialState** -- Boolean, defaults to false.
 
-This module alters actual crew capacity by way of changing the state of internal seats, making them think they're taken when in fact there aren't any kerbals in them. This prevents all attempts to board the module normally, but notice that you cannot create extra capacity without actually introducing seats -- i.e. both capacityWhenFalse and capacityWhenTrue need to be lower or equal to the number of actual seats. If a kerbal is sitting in the seat, the seat will remain untouched. I currently have no idea what to do about filling those seats while in the editor, because the routines doing that only consult the initial part config before deciding whether they will attempt to prefill a seat or not, and that's not something that can be individually changed per part. The best workaround I figured out so far is removing kerbals from the part at the time it gets onto the launchpad, which seems to work fine.
+This module alters actual crew capacity by way of changing the state of internal seats, making them think they're taken when in fact there aren't any kerbals in them. This prevents all attempts to board the module normally, but notice that you cannot create extra capacity without actually introducing seats -- i.e. both capacityWhenFalse and capacityWhenTrue need to be lower or equal to the number of actual seats. If a kerbal is sitting in the seat, the seat will remain untouched. I currently have no idea what to do about filling those seats while in the editor, because the routines doing that only consult the initial part config before deciding whether they will attempt to prefill a seat or not, and that's not something that can be individually changed per part. The best workaround so far is removing kerbals from the part at the time it gets onto the launchpad, which seems to work.
 
 Interaction with various crew control mods is still untested. If they check if the seat is taken before plopping a kerbal in it, it should work perfectly fine.
 
@@ -94,11 +94,11 @@ You can also throw in a JSIPartComponentToggle to enable and disable the hatch c
 
 ### JSIGroupSelector
 
-So you want to do something complicated, like a part switching between multiple incompatible configurations. Each is expressible as a JSIPartComponentGroup, but they can't be expressed as on/off states of a single group. That module helps with that: It will send messages to JSIPartComponentGroup modules, telling them all to switch off and then switching on only one. Just like JSIPartComponentGroup, it needs to be positioned AFTER the groups it controls in part.cfg, otherwise their state on part spawn may not be correct.
+So you want to do something complicated, like a part switching between multiple incompatible configurations. Each is expressible as a JSIPartComponentGroup, but they can't be expressed as on/off states of a single group. That module helps with that: It will send messages to JSIPartComponentGroup modules, telling them to switch on and off so that at any time, only one is in the 'true' state. Just like JSIPartComponentGroup, it needs to be positioned AFTER the groups it controls in part.cfg, otherwise their state on part spawn may not be correct. For best results, ensure all groups start with `areComponentsEnabled = false`.
 
 * **activeInEditor, activeInFlight, activeWhenUnfocused, unfocusedActivationRange, externalToEVAOnly** -- Parameters controlling the user menu, same syntax as in JSIPartComponentToggle.
 * **persistAfterEditor, partLocal** -- Same function as previously described.
-* **nextMenuButton,previousMenuButton,stateGuiName** -- Strings, default to "Next","Previous" and "State" respectively. Next and previous is what will be written on the respective buttons the user will use to switch part between states. State is what's written before the name of the currently selected state. You can hide either the Next or the Previous button by giving them empty names.
+* **nextMenuButton, previousMenuButton, stateGuiName** -- Strings, default to "Next","Previous" and "State" respectively. Next and previous is what will be written on the respective buttons the user will use to switch part between states. State is what's written before the name of the currently selected state. You can hide either the Next or the Previous button *(or both, but why?)* by giving them empty names.
 * **groupStateList** -- A comma-separated list of groupIDs. Notice that if a group with such a group ID doesn't exist, this module doesn't know -- this lets you have a state named "None" that no group corresponds to. Also notice that multiple groups can listen to the same groupID, though I don't know why would you need that.
 * **initialState** -- A string, the name of the state the part will be spawned with initially. If missing, the part can and will spawn with no state string at all.
 
