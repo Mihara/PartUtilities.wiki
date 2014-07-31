@@ -31,6 +31,7 @@ All of these are string parameters to modules that can control something, which,
 * **numericToggles** is a '|'-separated list of numeric parameter control blocks: `[!]<parameter name>,<value modifier>`. Valid parameters it can modify are: "mass", "maxTemp", "crashTolerance", "maximum_drag", "minimum_drag", "breakingForce", "breakingTorque". The value modifier will be added to the value of the parameter the part is born with when the state is 'enabled', and it can be negative. Beware, there is only one value of such a parameter per part, and attempting to modify them in in more than one place will have unpredictable results -- but usually not the ones you want.
 * **managedResources** -- This is a list of resource control blocks. `[!]<resource name>,<resource amount>`. When the controlling module is in the true state, a full resource tank with this resource will be added to the part. It will be destroyed if the controller transitions into the false state. Inverting the block should also work. This only works while in the editor, and attempts to alter resource state outside the editor will be ignored. Attempting to manipulate tanks already declared with RESOURCE {} will not work and alas, I can't make it work consistently in all cases.
 * **controlCrewCapacity** is either 'regular' or 'inverted'. If 'regular' the activating module being in a true state will switch JSICrewCapacityManager -- which is what actually alters the part's crew capacity, see below -- into a 'true' state. If it's 'inverted', it will be the other way round, obviously.
+* **managedNodes** is a list of names of attachment nodes. ("top", "bottom", etc, as given in the part config file). When the actuator is in 'true' state, those attachment nodes will be hidden, when it's back to false, their positions will be restored. This only works while in editor. Nodes to which something is attached already will not be hidden.
 
 Certain caveats:
 
@@ -45,7 +46,7 @@ This module will track the state of a specific animation and simultaneously cont
 * **partLocal** -- Boolean, defaults to true. JSIPartComponentToggles and JSIPartComponentGroups are communicated to by means of KSPEvent, which are messages sent between modules that are global for the entire ship. If this flag is set to true, commands to switch will be communicated only to modules in the same part, but otherwise the entire ship will be affected.
 * **minTrigger, maxTrigger** -- The animation is tracked by sampling it's normalizedTime, which goes between 0 (start) and 1 (end). Because floating point number comparison is not terribly deterministic, if you're tracking the animation to be at it's end, you might want to use a 0.95-1.01 range, or something similar. If the normalizedTime falls between those two values, the animation tracker is in the 'true' state and it's actuators will go into the 'true' state as well, but otherwise, they will be forced to their 'false' state.
 
-Actuators available for this module are: All except **managedResources**
+Actuators available for this module are: All except **managedResources** and **managedNodes**
 
 ### JSIPartComponentGroup
 
@@ -109,7 +110,7 @@ This is an actuator-controlling module that will track the vessels flight state 
 * **partLocal** -- Same as above, controls the propagation of controlling messages.
 * **trueFlightStates** -- A comma-separated list of flight states in which the state tracker's state is 'true'. Valid flight states are: LANDED, SPLASHED, PRELAUNCH, FLYING, SUB_ORBITAL, ORBITING, ESCAPING, DOCKED.
 
-Actuators available for this module are: All except **managedResources**
+Actuators available for this module are: All except **managedResources** and **managedNodes**
 
 ### JSIPartUtilitiesRPMButtons
 
